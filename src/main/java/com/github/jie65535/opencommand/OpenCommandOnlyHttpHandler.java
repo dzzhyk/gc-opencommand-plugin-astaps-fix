@@ -30,8 +30,9 @@ import com.github.jie65535.opencommand.socket.packet.player.PlayerEnum;
 import emu.grasscutter.server.http.Router;
 import emu.grasscutter.utils.Crypto;
 import emu.grasscutter.utils.Utils;
-import io.javalin.Javalin;
+import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
+import io.javalin.http.Handler;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
@@ -40,11 +41,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class OpenCommandOnlyHttpHandler implements Router {
-
-    @Override
-    public void applyRoutes(Javalin javalin) {
-        javalin.post("/opencommand/api", OpenCommandOnlyHttpHandler::handle);
-    }
 
     private static final Map<String, Integer> codes = new HashMap<>();
     private static final Int2ObjectMap<Date> codeExpireTime = new Int2ObjectOpenHashMap<>();
@@ -211,5 +207,15 @@ public final class OpenCommandOnlyHttpHandler implements Router {
         codeExpireTime.int2ObjectEntrySet().removeIf(entry -> entry.getValue().before(now));
         if (codeExpireTime.isEmpty())
             codes.clear();
+    }
+
+    @Override
+    public void applyRoutes(RoutesConfig routes) {
+        routes.post("/opencommand/api", OpenCommandOnlyHttpHandler::handle);
+    }
+
+    @Override
+    public RoutesConfig allRoutes(RoutesConfig routes, String path, Handler ctx) {
+        return Router.super.allRoutes(routes, path, ctx);
     }
 }
